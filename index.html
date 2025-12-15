@@ -1,0 +1,201 @@
+index.html<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Família Império • Gerador Inteligente de Deck</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    background: radial-gradient(circle at top, #1b3b6f, #0b1524);
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    color:#fff;
+    text-align:center;
+}
+
+h1{
+    color:#f5c542;
+    text-shadow: 0 0 10px #000;
+    margin-top:20px;
+}
+
+p{ color:#cfd8ff; }
+
+input{
+    padding:12px;
+    width:260px;
+    border-radius:10px;
+    border:2px solid #f5c542;
+    font-size:16px;
+}
+
+button{
+    padding:12px 20px;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    background: linear-gradient(#f7d774, #c89b2c);
+    color:#2b1a00;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow: 0 4px 0 #8c6a16;
+}
+
+#deck{
+    margin:30px auto;
+    max-width:700px;
+    background:#16243b;
+    border:2px solid #f5c542;
+    border-radius:15px;
+    padding:20px;
+}
+
+.carta{
+    background: linear-gradient(145deg, #223a5e, #1a2d4a);
+    border:1px solid #3f5fa3;
+    border-radius:10px;
+    padding:10px;
+    margin:8px 0;
+    text-align:left;
+}
+
+.carta strong{ color:#f5c542; }
+
+.evolucao{ color:#7df9ff; font-weight:bold; }
+
+.estrelas{ color:#ffd700; }
+.estrelas .apagada{ color:#555; }
+
+footer{
+    margin:30px 0;
+    font-size:13px;
+    color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚔️ Família Império ⚔️</h1>
+<p>Digite o nome de QUALQUER carta do Clash Royale</p>
+
+<input id="busca" placeholder="Ex: P.E.K.K.A, Golem, Mega Cavaleiro">
+<button onclick="gerarDeck()">Gerar Deck</button>
+
+<div id="deck"></div>
+
+<footer>
+Sistema oficial • Família Império • Clash Royale
+</footer>
+
+<script>
+const cartas = {
+
+/* 🧙‍♂️ TROPAS */
+"Arqueiras":{forca:3,defesa:3,evolucao:true,dica:"Defendem ar e solo."},
+"Bárbaros":{forca:4,defesa:4,evolucao:true,dica:"Defesa sólida."},
+"Bárbaros de Elite":{forca:5,defesa:3,evolucao:true,dica:"Pressão rápida."},
+"Bombardeiro":{forca:3,defesa:2,evolucao:true,dica:"Splash terrestre."},
+"Cavaleiro":{forca:3,defesa:4,evolucao:true,dica:"Tanque barato."},
+"Esqueletos":{forca:1,defesa:2,evolucao:true,dica:"Ciclo e distração."},
+"Goblins":{forca:3,defesa:2,evolucao:true,dica:"Bom DPS."},
+"Goblins com Dardo":{forca:3,defesa:2,evolucao:false,dica:"Ataque à distância."},
+"Lança-Goblins":{forca:2,defesa:2,evolucao:true,dica:"Defesa aérea."},
+"Servos":{forca:3,defesa:2,evolucao:true,dica:"DPS aéreo."},
+"Servos com Lança":{forca:2,defesa:2,evolucao:false,dica:"Suporte aéreo."},
+"Horda de Servos":{forca:4,defesa:2,evolucao:false,dica:"Alta pressão aérea."},
+"Mini P.E.K.K.A":{forca:5,defesa:3,evolucao:false,dica:"Matador de tanques."},
+"Valquíria":{forca:4,defesa:4,evolucao:false,dica:"Splash terrestre."},
+"Mosqueteira":{forca:4,defesa:3,evolucao:false,dica:"Suporte completo."},
+"Mago":{forca:4,defesa:3,evolucao:false,dica:"Dano em área."},
+"Mago de Gelo":{forca:2,defesa:4,evolucao:false,dica:"Controle."},
+"Mago Elétrico":{forca:3,defesa:4,evolucao:false,dica:"Reset elétrico."},
+"Mago Arqueiro":{forca:4,defesa:3,evolucao:false,dica:"Dano em linha."},
+"Bruxa":{forca:3,defesa:3,evolucao:false,dica:"Gera esqueletos."},
+"Bruxa Sombria":{forca:4,defesa:3,evolucao:false,dica:"Pressão aérea."},
+"Bruxa Mãe":{forca:3,defesa:4,evolucao:false,dica:"Transformação."},
+"Dragão Bebê":{forca:3,defesa:4,evolucao:false,dica:"Controle aéreo."},
+"Dragão Infernal":{forca:5,defesa:3,evolucao:false,dica:"Derrete tanques."},
+"Dragão Elétrico":{forca:3,defesa:4,evolucao:false,dica:"Controle elétrico."},
+"Príncipe":{forca:5,defesa:3,evolucao:false,dica:"Carga forte."},
+"Príncipe das Trevas":{forca:4,defesa:4,evolucao:false,dica:"Escudo + splash."},
+"Corredor":{forca:4,defesa:2,evolucao:false,dica:"Condição de vitória."},
+"Lenhador":{forca:4,defesa:3,evolucao:false,dica:"Fúria ofensiva."},
+"Balão":{forca:5,defesa:2,evolucao:false,dica:"Ataque aéreo pesado."},
+"Gigante":{forca:4,defesa:5,evolucao:false,dica:"Tanque clássico."},
+"Gigante Real":{forca:4,defesa:4,evolucao:true,dica:"Pressão direta."},
+"Gigante Elétrico":{forca:5,defesa:4,evolucao:false,dica:"Tank elétrico."},
+"Gigante Esqueleto":{forca:4,defesa:4,evolucao:false,dica:"Bomba final."},
+"Golem":{forca:5,defesa:5,evolucao:false,dica:"Push pesado."},
+"Golem de Gelo":{forca:2,defesa:4,evolucao:false,dica:"Tank barato."},
+"Golem de Elixir":{forca:5,defesa:5,evolucao:false,dica:"Alto risco."},
+"P.E.K.K.A":{forca:5,defesa:5,evolucao:false,dica:"Defesa absoluta."},
+"Mega Cavaleiro":{forca:5,defesa:5,evolucao:false,dica:"Splash defensivo."},
+
+/* 🏰 CONSTRUÇÕES */
+"Canhão":{forca:2,defesa:4,evolucao:false,dica:"Puxa tanques."},
+"Torre Inferno":{forca:3,defesa:5,evolucao:false,dica:"Anti-tanque."},
+"Torre de Bombas":{forca:3,defesa:4,evolucao:false,dica:"Splash defensivo."},
+"Tesla":{forca:3,defesa:4,evolucao:true,dica:"Defesa escondida."},
+"Morteiro":{forca:4,defesa:3,evolucao:true,dica:"Condição alternativa."},
+"X-Besta":{forca:5,defesa:3,evolucao:false,dica:"Pressão constante."},
+
+/* ✨ FEITIÇOS */
+"Bola de Fogo":{forca:4,defesa:2,evolucao:false,dica:"Controle médio."},
+"Flechas":{forca:3,defesa:2,evolucao:false,dica:"Remove tropas leves."},
+"Zap":{forca:2,defesa:3,evolucao:true,dica:"Reset rápido."},
+"Bola de Neve":{forca:2,defesa:3,evolucao:false,dica:"Controle leve."},
+"Veneno":{forca:4,defesa:3,evolucao:false,dica:"Controle de área."},
+"Foguete":{forca:5,defesa:1,evolucao:false,dica:"Finalização."},
+"Relâmpago":{forca:5,defesa:2,evolucao:false,dica:"Alvos pesados."},
+"Tronco":{forca:3,defesa:3,evolucao:false,dica:"Controle terrestre."},
+"Congelamento":{forca:4,defesa:1,evolucao:false,dica:"Surpresa ofensiva."},
+"Clonagem":{forca:4,defesa:1,evolucao:false,dica:"Explosão de valor."},
+"Fúria":{forca:4,defesa:1,evolucao:false,dica:"Acelera push."},
+"Cemitério":{forca:4,defesa:3,evolucao:false,dica:"Condição estratégica."},
+
+/* 👑 CAMPEÕES */
+"Rei Esqueleto":{forca:4,defesa:4,evolucao:false,dica:"Controle de tropas."},
+"Cavaleiro Dourado":{forca:4,defesa:4,evolucao:false,dica:"Mobilidade."},
+"Campeã Arqueira":{forca:5,defesa:3,evolucao:false,dica:"DPS alto."},
+"Monge":{forca:3,defesa:5,evolucao:false,dica:"Reflexão."},
+"Pequeno Príncipe":{forca:4,defesa:3,evolucao:false,dica:"Pressão constante."}
+};
+
+function estrelas(v){
+    let h="";
+    for(let i=1;i<=5;i++){
+        h+= i<=v ? "⭐" : "<span class='apagada'>☆</span>";
+    }
+    return `<span class="estrelas">${h}</span>`;
+}
+
+function gerarDeck(){
+    const entrada=document.getElementById("busca").value.trim();
+    if(!cartas[entrada]){
+        alert("Carta não encontrada.");
+        return;
+    }
+    const nomes=Object.keys(cartas).filter(c=>c!==entrada);
+    let deck=[entrada];
+    while(deck.length<8){
+        const r=nomes[Math.floor(Math.random()*nomes.length)];
+        if(!deck.includes(r)) deck.push(r);
+    }
+    let html="<h2>🃏 Deck Gerado</h2>";
+    deck.forEach(n=>{
+        const c=cartas[n];
+        html+=`<div class="carta">
+        <strong>${n}</strong> ${c.evolucao?"<span class='evolucao'>⚡ Evolução</span>":""}<br>
+        ⚔️ Força: ${estrelas(c.forca)}<br>
+        🛡️ Defesa: ${estrelas(c.defesa)}<br>
+        📌 ${c.dica}
+        </div>`;
+    });
+    document.getElementById("deck").innerHTML=html;
+}
+</script>
+
+</body>
+</html>
